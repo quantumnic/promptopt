@@ -69,7 +69,7 @@ def print_challenge(c: Challenge) -> None:
     table.add_row("Tokens now", f"{c.total_tokens:,}")
     if c.potential_tokens < c.total_tokens:
         table.add_row("Tokens after opt.", f"[green]{c.potential_tokens:,}[/green]")
-    if c.cost_saved_usd > 0:
+    if c.cost_now > c.cost_optimized:
         table.add_row("Cost saved/req", f"${c.cost_now - c.cost_optimized:.4f}")
 
     console.print(Panel(table, title="[bold]Prompt Challenge Report[/bold]", border_style="magenta"))

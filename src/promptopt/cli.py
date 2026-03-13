@@ -81,3 +81,55 @@ def count(file, model):
     n = count_tokens(text, model)
     cost = estimate_cost(n, model)
     console.print(f"[bold]{n:,}[/bold] tokens  ({model})  ≈ [dim]${cost['cost_usd']:.4f}/request[/dim]")
+
+
+@main.command()
+@click.option("--upstream", "-u", default="https://api.openai.com", show_default=True,
+              help="Upstream LLM API (or secretgate proxy)")
+@click.option("--port", "-p", default=8766, show_default=True, help="Local port to listen on")
+@click.option("--host", default="127.0.0.1", show_default=True)
+@click.option("--model", "-m", default="gpt-4o", show_default=True)
+@click.option("--aggressive", "-a", is_flag=True, help="Also remove code comments")
+@click.option("--quiet", "-q", is_flag=True, help="Suppress per-request logging")
+def serve(upstream, port, host, model, aggressive, quiet):
+    """Start the auto-optimizing reverse proxy.
+
+    All LLM requests are optimized before being forwarded upstream.
+
+    \b
+    Examples:
+      # Proxy in front of OpenAI
+      promptopt serve --upstream https://api.openai.com
+
+      # Proxy in front of secretgate
+      promptopt serve --upstream http://localhost:8080
+
+    Then point your tool at http://127.0.0.1:8766 instead of the LLM API.
+    """
+    from .proxy import serve as do_serve
+    do_serve(upstream=upstream, port=port, host=host, model=model,
+             aggressive=aggressive, verbose=not quiet)
+
+
+@main.command(context_settings={"ignore_unknown_options": True, "allow_extra_args": True})
+@click.argument("cmd", nargs=-1, type=click.UNPROCESSED)
+@click.option("--upstream", "-u", default="https://api.openai.com", show_default=True)
+@click.option("--port", "-p", default=8766, show_default=True)
+@click.option("--model", "-m", default="gpt-4o", show_default=True)
+@click.option("--aggressive", "-a", is_flag=True)
+def wrap(cmd, upstream, port, model, aggressive):
+    """Run a command with all LLM traffic auto-optimized.
+
+    \b
+    Examples:
+      promptopt wrap -- claude
+      promptopt wrap -- cursor
+      promptopt wrap -- secretgate wrap -- claude
+      promptopt wrap --upstream http://localhost:8080 -- claude
+    """
+    if not cmd:
+        console.print("[red]Error: specify a command after --[/red]")
+        console.print("  Example: promptopt wrap -- claude")
+        raise SystemExit(1)
+    from .proxy import wrap_command
+    wrap_command(list(cmd), upstream=upstream, port=port, model=model, aggressive=aggressive)
