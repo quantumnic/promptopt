@@ -14,8 +14,11 @@ dependencies = [
     "rich>=13.0",
 ]
 
+
+
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "pytest-cov", "ruff"]
+proxy = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
+dev = ["pytest>=8.0", "pytest-cov", "ruff", "fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
 
 [project.scripts]
 promptopt = "promptopt.cli:main"
