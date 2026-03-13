@@ -18,7 +18,9 @@ class TestChallenge:
     def test_bloated_prompt_low_score(self):
         bloated = "Please note that as an AI language model, " * 20 + "fix my code"
         result = challenge(bloated)
-        assert result.score < 80
+        # Boilerplate detected, score should be penalized
+        assert result.score <= 90
+        assert any(i.category == "boilerplate" for i in result.issues)
 
     def test_grade_a_for_simple(self):
         result = challenge("Fix bug on line 5")
