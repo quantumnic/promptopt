@@ -4,6 +4,7 @@ from __future__ import annotations
 import sys
 import click
 from rich.console import Console
+from .report import GRADE_COLORS
 
 console = Console()
 
@@ -20,6 +21,7 @@ def main():
 def analyze(file, model):
     """Analyze a prompt for token usage and optimization potential."""
     from .analyzer import analyze as do_analyze
+    from .challenger import challenge as do_challenge
     from .report import print_analysis
     text = open(file).read() if file else sys.stdin.read()
     if not text.strip():
@@ -27,6 +29,10 @@ def analyze(file, model):
         raise SystemExit(1)
     result = do_analyze(text, model=model)
     print_analysis(result)
+    # Always show quality score in analyze
+    c = do_challenge(text, model=model)
+    gc = GRADE_COLORS.get(c.grade, "white")
+    console.print(f"\n  [bold]Quality Score:[/bold] [{gc}]{c.grade} {c.score}/100[/{gc}] — {c.verdict}")
 
 
 @main.command()

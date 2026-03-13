@@ -157,3 +157,31 @@ class TestMiddleware:
             mw.process_request({"messages": [{"role": "user", "content": "Please note that as an AI, " * 5 + "code"}]})
         stats = mw.get_stats()
         assert stats["requests_processed"] == 3
+
+
+BLOATED_Q = (
+    "Please note that as an AI, I want to help.\n\n\n\n"
+    "```python\ndef foo():\n    x = 1\n    return x\n```\n\n\n\n"
+    "```python\ndef foo():\n    x = 1\n    return x\n```\n"
+    "Please note that as an AI, I want to help.\n"
+) * 2
+CLEAN_Q = "Fix the bug on line 42."
+
+def test_optimize_quality_score_present():
+    r = optimize(BLOATED_Q, include_quality_score=True)
+    assert r.quality_before >= 0
+    assert r.quality_after >= 0
+    assert r.grade_before in ("A", "B", "C", "D", "F")
+    assert r.grade_after in ("A", "B", "C", "D", "F")
+
+
+def test_optimize_quality_score_improves():
+    r = optimize(BLOATED_Q, include_quality_score=True)
+    # After optimization quality should be same or better
+    assert r.quality_after >= r.quality_before
+
+
+def test_optimize_no_quality_score():
+    r = optimize(CLEAN_Q, include_quality_score=False)
+    assert r.quality_before == -1
+    assert r.quality_after == -1

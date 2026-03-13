@@ -37,21 +37,45 @@ def print_analysis(a: PromptAnalysis) -> None:
         console.print(f"  [cyan]💡[/cyan]  {sug}")
 
 
+def _quality_color(score: int) -> str:
+    if score >= 80:
+        return "green"
+    if score >= 60:
+        return "yellow"
+    return "red"
+
+
 def print_optimization(r: OptimizationResult) -> None:
     for step in r.steps_applied:
         console.print(f"  [green]✓[/green]  {step}")
+    if not r.steps_applied:
+        console.print("  [dim]No optimizations applied — prompt is already lean.[/dim]")
     console.print()
 
-    color = "green" if r.savings_percent < 10 else "yellow" if r.savings_percent < 30 else "red"
+    tok_color = "green" if r.savings_percent < 10 else "yellow" if r.savings_percent < 30 else "cyan"
     console.print(
-        f"  [bold]Before:[/bold] {r.original_tokens:,} tokens  →  "
-        f"[bold]After:[/bold] {r.optimized_tokens:,} tokens  "
-        f"[{color}](−{r.tokens_saved} tokens, −{r.savings_percent}%)[/{color}]"
+        f"  [bold]Tokens:[/bold]  {r.original_tokens:,} → {r.optimized_tokens:,}  "
+        f"[{tok_color}](−{r.tokens_saved}, −{r.savings_percent}%)[/{tok_color}]"
     )
     if r.cost_saved_usd > 0:
         daily = r.cost_saved_usd * 300
         console.print(
-            f"  [dim]Cost saved: ${r.cost_saved_usd:.4f}/request ≈ ${daily:.2f}/day at 300 calls[/dim]"
+            f"  [dim]Cost:    ${r.cost_saved_usd:.4f}/request ≈ ${daily:.2f}/day at 300 calls[/dim]"
+        )
+
+    # Quality score before/after
+    if r.quality_before >= 0 and r.quality_after >= 0:
+        cb = _quality_color(r.quality_before)
+        ca = _quality_color(r.quality_after)
+        if r.quality_after > r.quality_before:
+            arrow = "[green]↑[/green]"
+        elif r.quality_after < r.quality_before:
+            arrow = "[red]↓[/red]"
+        else:
+            arrow = "→"
+        console.print(
+            f"  [bold]Quality:[/bold] [{cb}]{r.grade_before} {r.quality_before}/100[/{cb}] "
+            f"→ [{ca}]{r.grade_after} {r.quality_after}/100[/{ca}] {arrow}"
         )
 
 
