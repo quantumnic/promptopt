@@ -1,0 +1,35 @@
+As an AI language model, I'd be happy to help you with your coding question!
+
+Please note that the following code has a bug. Here is the code:
+
+```python
+def fibonacci(n):
+    # Calculate fibonacci number
+    # This is a recursive implementation
+    # It may be slow for large n
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+# Test the function
+print(fibonacci(10))
+```
+
+Please note that the code above works but is slow. Here is the same code again for reference:
+
+```python
+def fibonacci(n):
+    # Calculate fibonacci number
+    # This is a recursive implementation
+    # It may be slow for large n
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+# Test the function
+print(fibonacci(10))
+```
+
+I'd be happy to help you optimize this code! Great question!
+
+Please note that you should consider using memoization. Feel free to ask if you have any more questions!
