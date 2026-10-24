@@ -55,6 +55,13 @@ class TestOptimize:
         # Should either be within limit or reverted entirely
         assert result.savings_percent <= 6.0 or result.tokens_saved == 0
 
+    def test_safety_revert_reports_zero_percent(self):
+        text = "As an AI language model, please note that " * 30 + "actual content"
+        result = optimize(text, max_savings_percent=5.0)
+        if result.tokens_saved == 0:
+            assert result.savings_percent == 0.0
+            assert result.optimized_text == text
+
     def test_does_not_corrupt_content(self):
         text = "Important: x = 42\nCritical: y = 'hello'\nKeep this: z = True"
         result = optimize(text)

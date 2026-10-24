@@ -22,8 +22,10 @@ Works standalone as a CLI tool — or as a [secretgate](https://github.com/secre
 ## Installation
 
 ```bash
-pip install promptopt
+pip install git+https://github.com/quantumnic/promptopt.git
 ```
+
+> Note: `pip install promptopt` on PyPI is an unrelated project.
 
 Or from source:
 
@@ -172,7 +174,7 @@ Works with both **OpenAI format** (`messages[].content`) and **Anthropic format*
 ```bash
 pip install -e ".[dev]"
 pytest tests/ -v
-# 92 passed
+# 123 passed
 ```
 
 ---

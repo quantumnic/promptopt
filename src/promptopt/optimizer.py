@@ -61,6 +61,7 @@ def optimize(
         result = text
         optimized_tokens = original_tokens
         actual_savings = 0
+        actual_pct = 0.0
         steps = [f"⚠ Safety limit ({max_savings_percent}%) would be exceeded — no changes applied"]
 
     cost_orig = estimate_cost(original_tokens, model)["cost_usd"]
