@@ -1,5 +1,7 @@
 # ⚡ promptopt
 
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/redbasecap)
+
 **Local prompt optimizer and token saver for LLM requests.**
 
 Works standalone as a CLI tool — or as a [secretgate](https://github.com/secretgate/secretgate) middleware to automatically optimize every prompt before it reaches an LLM API.
